@@ -75,3 +75,22 @@ class WebElement:
     def set_input_files(self, path: str) -> None:
         logger.info(f"{self}: set input files '{path}'")
         self.locator.set_input_files(path)
+
+    def find(self, selector: str) -> "WebElement":
+        logger.info(f"{self}: find '{selector}'")
+        return WebElement(
+            page=self.page,
+            locator=self.locator.locator(selector),
+            description=f"{self.description} > {selector}",
+        )
+
+    def is_visible(self) -> bool:
+        logger.info(f"{self}: is visible")
+        result = self.locator.is_visible()
+        logger.info(f"{self}: is visible = {result}")
+        return result
+
+    def wait_for_attached(self) -> None:
+        logger.info(f"{self}: wait for attached")
+        self.locator.wait_for(state="attached")
+        logger.info(f"{self}: attached")

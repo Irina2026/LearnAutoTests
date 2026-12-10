@@ -1,46 +1,48 @@
-from playwright.sync_api import Page
-from pages.base_page import BasePage
+from playwright.sync_api import FrameLocator, Page
 
-"""
-Фрейм — это «окно внутри окна». В одном HTML-документе можно разместить другой HTML-документ. 
-Визуально он выглядит как прямоугольная область внутри страницы, а по сути — отдельная страница, со своим DOM, своим 
-<body>, своими элементами.
-<iframe>	Современный, используется повсеместно	Может быть в любом месте <body>
-<frame>	Устаревший (HTML4), но ещё работает	Только внутри <frameset> вместо <body>
-"""
+from pages.base_page import BasePage
+from ui.web_element import WebElement
 
 
 class FramesPage(BasePage):
+    TOP = 'frame[name="frame-top"]'
+    BOTTOM = 'frame[name="frame-bottom"]'
+
     def __init__(self, page: Page):
         super().__init__(page)
-        # Входные точки
-        self.top_frame = page.frame_locator('frame[name="frame-top"]')  # при первом использовании найдёт фрейм и
-        # направит поиск внутрь него
-        self.bottom_frame = page.frame_locator('frame[name="frame-bottom"]')
+        self.top_frame: FrameLocator = self.page.frame_locator(self.TOP)
+        self.bottom_frame: FrameLocator = self.page.frame_locator(self.BOTTOM)
 
     def get_left_text(self) -> str:
-        return self._top_child_text("frame-left")
+        return self._top_child_body("frame-left").get_inner_text().strip()
 
     def get_middle_text(self) -> str:
-        return self._top_child_text("frame-middle")
+        return self._top_child_body("frame-middle").get_inner_text().strip()
 
     def get_right_text(self) -> str:
-        return self._top_child_text("frame-right")
+        return self._top_child_body("frame-right").get_inner_text().strip()
 
     def get_bottom_text(self) -> str:
-        return (
-            self.bottom_frame
-            .locator("body")
-            .inner_text()
-            .strip()
-        )
+        return self._bottom_body().get_inner_text().strip()
 
-    def _top_child_text(self, frame_name: str) -> str:
-        """Текст из фрейма, вложенного в frame-top."""
-        return (
+    def _top_child_body(self, frame_name: str) -> WebElement:
+        """Body внутри frame-left/middle/right, вложенного в frame-top."""
+        locator = (
             self.top_frame
             .frame_locator(f'frame[name="{frame_name}"]')
             .locator("body")
-            .inner_text()
-            .strip()
+        )
+        return WebElement(
+            page=self.page,
+            locator=locator,
+            description=f"Body of {frame_name}",
+        )
+
+    def _bottom_body(self) -> WebElement:
+        """Body внутри нижнего фрейма."""
+        locator = self.bottom_frame.locator("body")
+        return WebElement(
+            page=self.page,
+            locator=locator,
+            description="Bottom frame body",
         )

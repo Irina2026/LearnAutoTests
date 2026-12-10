@@ -1,4 +1,5 @@
 from playwright.sync_api import Page
+
 from pages.frames_page import FramesPage
 
 
@@ -6,10 +7,14 @@ def test_nested_frames(managed_page: Page):
     managed_page.goto("/nested_frames")
     frames = FramesPage(managed_page)
 
-    assert frames.get_left_text() == "LEFT", "Неверный текст в левом фрейме"
+    left = frames.get_left_text()
+    assert left == "LEFT", f"Левый фрейм: ожидалось 'LEFT', получено '{left}'"
 
-    assert frames.get_right_text() == "RIGHT", "Неверный текст в правом фрейме"
+    right = frames.get_right_text()
+    assert right == "RIGHT", f"Правый фрейм: ожидалось 'RIGHT', получено '{right}'"
 
-    assert frames.get_bottom_text() == "BOTTOM", "Неверный текст в нижнем фрейме"
+    bottom = frames.get_bottom_text()
+    assert bottom == "BOTTOM", f"Нижний фрейм: ожидалось 'BOTTOM', получено '{bottom}'"
 
-    assert frames.get_middle_text() == "MIDDLE", "Неверный текст в центральном фрейме"
+    middle = frames.get_middle_text()
+    assert middle == "MIDDLE", f"Центральный фрейм: ожидалось 'MIDDLE', получено '{middle}'"

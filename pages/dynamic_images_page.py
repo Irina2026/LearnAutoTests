@@ -5,8 +5,7 @@ from ui.multi_web_element import MultiWebElement
 
 
 class DynamicImagesPage(BasePage):
-    MAX_REFRESHES = 30 #бесконечный цикл долго, лучше несколько раз по 30,
-    # также, если на странице баг, не выйдем никогда, обсуждаемо
+    DEFAULT_MAX_REFRESHES = 30
 
     def __init__(self, page: Page):
         super().__init__(page)
@@ -21,24 +20,21 @@ class DynamicImagesPage(BasePage):
         """Возвращает список всех аватарок"""
         return [img.get_attribute("src") for img in self.avatars]
 
-    def find_duplicate(self) -> str | None:
-        """Вернуть src, который встречается хотя бы дважды, либо None."""
-        seen = set()
-        for src in self.get_srcs():
-            if src in seen:
-                return src
-            seen.add(src)
-        return None
+    def has_duplicate(self) -> bool:
 
-    def refresh_until_duplicate(self) -> str:
-        """Обновлять страницу, пока не найдётся пара одинаковых картинок."""
-        for _ in range(self.MAX_REFRESHES):
-            dup = self.find_duplicate() # поискать на текущей странице сразу,
-                                        # в условии задаче не указан минимум обновлений
-            if dup:
-                return dup
+        srcs = self.get_srcs()
+        return len(set(srcs)) < len(srcs)
+
+    def refresh_until_duplicate(
+            self,
+            max_refreshes: int = DEFAULT_MAX_REFRESHES,
+    ) -> None:
+
+        for _ in range(max_refreshes):
+            if self.has_duplicate():
+                return
             self.page_actions.reload()
 
-        raise AssertionError(
-            f"Нет пары за {self.MAX_REFRESHES} обновлений. srcs: {self.get_srcs()}"
+        raise ValueError(
+            f"Нет пары за {max_refreshes} обновлений. srcs: {self.get_srcs()}"
         )

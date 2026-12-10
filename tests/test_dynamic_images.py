@@ -7,6 +7,8 @@ def test_dynamic_content(managed_page: Page):
     managed_page.goto("/dynamic_content")
     page = DynamicImagesPage(managed_page)
 
-    matched = page.refresh_until_duplicate() # если не найдено, тест упадет здесь
+    page.refresh_until_duplicate()  # упадёт, если пары нет за N обновлений
 
-    assert page.get_srcs().count(matched) >= 2 # если найдено - доп проверка
+    # Здесь можно полностью убрать assert и работать будет также. бывают тесты без явных проверок?
+    assert page.has_duplicate(), "refresh_until_duplicate вернулся без исключения, но has_duplicate() == False — "
+    "вероятно, сломан метод"
